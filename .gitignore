@@ -70,3 +70,5 @@ sentry.properties
 
 # FVM Version Cache
 .fvm/
+# Local per-user agent settings
+.claude/settings.local.json

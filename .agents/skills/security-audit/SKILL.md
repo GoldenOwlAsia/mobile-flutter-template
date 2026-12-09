@@ -1,3 +1,8 @@
+---
+name: security-audit
+description: Security-focused audit of a scope (secrets, auth/tokens, network, logging, WebView, dependencies) with a findings table and fixes. Use when asked for a security review or audit.
+---
+
 # Security audit
 
 Perform a **security-focused review** of the current scope (selection, open files, branch diff, or feature the user names). Complement static review with tooling where available.
@@ -5,7 +10,7 @@ Perform a **security-focused review** of the current scope (selection, open file
 ## Baseline documents
 
 - `rules/security-requirements.md` — treat as the checklist for this repo.
-- `.cursor/rules/snyk_rules.mdc` — for **new or modified first-party code** in Snyk-supported languages, run the project’s **Snyk code scan** when the tool is available; if findings appear, propose fixes, then **rescan** until clean for the changed surface.
+- **Snyk** (policy in `AGENTS.md`) — for **new or modified first-party code** in Snyk-supported languages, run a **Snyk code scan** when a Snyk tool or CLI is available; if findings appear, propose fixes, then **rescan** until clean for the changed surface.
 
 ## Areas to examine
 
