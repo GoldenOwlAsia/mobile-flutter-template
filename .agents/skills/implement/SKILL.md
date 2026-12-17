@@ -1,3 +1,8 @@
+---
+name: implement
+description: Implement a feature or fix end-to-end following this repo's Flutter architecture (feature folders, BLoC, go_router, injectable, XHttp). Use when asked to build, add, change or fix app functionality.
+---
+
 # Implement
 
 Implement the requested change **end-to-end** in this Flutter repo, following existing patterns.

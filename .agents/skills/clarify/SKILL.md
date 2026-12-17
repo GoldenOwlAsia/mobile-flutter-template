@@ -1,3 +1,8 @@
+---
+name: clarify
+description: Narrow an ambiguous request into goal, assumptions, open questions and a proposed approach before any code is written. Use when requirements are unclear or the user asks to clarify or scope work.
+---
+
 # Clarify before implementing
 
 **Do not write production code yet.** Your job is to reduce ambiguity so the next step can implement in one pass.

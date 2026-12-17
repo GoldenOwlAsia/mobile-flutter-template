@@ -1,6 +1,11 @@
+---
+name: review
+description: Review code against this template's architecture and security rules, reporting blockers, should-fix and nits with concrete fixes. Use when asked to review a diff, branch, PR or files.
+---
+
 # Code review
 
-Review the **current selection, open files, or recent diff** against this project’s standards. Be direct and actionable.
+Review the **scope the user names** (files, branch, PR) or, by default, the **current diff** against this project’s standards. Be direct and actionable.
 
 ## Context to honor
 

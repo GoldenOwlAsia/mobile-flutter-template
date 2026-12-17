@@ -1,3 +1,8 @@
+---
+name: codegen
+description: Run build_runner to regenerate injectable, freezed, json_serializable and other generated code. Use after changing DI annotations, DTOs/models, or anything that feeds lib/generated/.
+---
+
 # Codegen
 
 Regenerate **injectable**, **freezed**, **json_serializable**, and related outputs after you change annotations, DTOs, or DI registrations.

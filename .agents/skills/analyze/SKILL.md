@@ -1,3 +1,8 @@
+---
+name: analyze
+description: Run dart analyze and flutter test on changed areas and fix newly introduced issues. Use after making code changes or when asked to analyze, lint or test.
+---
+
 # Analyze and test
 
 Run static analysis and tests on the **areas you changed** (or the whole project if scope is unclear). Fix any **new** issues you introduced; do not expand scope to pre-existing unrelated warnings unless asked.
