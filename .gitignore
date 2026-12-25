@@ -72,3 +72,8 @@ sentry.properties
 .fvm/
 # Local per-user agent settings
 .claude/settings.local.json
+
+# wf:begin (managed by .workflow)
+.workflow/local/
+.workflow/**/__pycache__/
+# wf:end

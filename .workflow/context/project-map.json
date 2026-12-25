@@ -1,0 +1,196 @@
+{
+  "scanned_at": "2026-12-24T16:49:30+07:00",
+  "root": "mobile-flutter-template",
+  "git": {
+    "branch": "development",
+    "trunk": "origin/development",
+    "first_commit": "2023-03-20",
+    "last_commit": "2026-12-17",
+    "commits": "78",
+    "contributors": 14,
+    "dirty": 46,
+    "submodules": false,
+    "worktrees": 1
+  },
+  "files": 327,
+  "source_files": 155,
+  "top_extensions": [
+    [
+      ".dart",
+      165
+    ],
+    [
+      ".png",
+      41
+    ],
+    [
+      ".md",
+      23
+    ],
+    [
+      "",
+      16
+    ],
+    [
+      ".json",
+      12
+    ],
+    [
+      ".svg",
+      8
+    ],
+    [
+      ".xcconfig",
+      8
+    ],
+    [
+      ".xml",
+      7
+    ],
+    [
+      ".yaml",
+      6
+    ],
+    [
+      ".plist",
+      6
+    ]
+  ],
+  "manifests": [
+    {
+      "path": "android/Gemfile",
+      "kind": "ruby",
+      "runtime": "ruby",
+      "key_deps": {},
+      "dep_count": 1,
+      "scripts": []
+    },
+    {
+      "path": "android/app/build.gradle.kts",
+      "kind": "jvm/gradle",
+      "runtime": "",
+      "key_deps": {},
+      "dep_count": 0,
+      "scripts": []
+    },
+    {
+      "path": "android/build.gradle.kts",
+      "kind": "jvm/gradle",
+      "runtime": "",
+      "key_deps": {},
+      "dep_count": 0,
+      "scripts": []
+    },
+    {
+      "path": "ios/Gemfile",
+      "kind": "ruby",
+      "runtime": "ruby",
+      "key_deps": {},
+      "dep_count": 1,
+      "scripts": []
+    },
+    {
+      "path": "pubspec.yaml",
+      "kind": "dart/flutter",
+      "runtime": "dart ^3.14.0",
+      "key_deps": {
+        "flutter": "sdk: flutter",
+        "flutter_bloc": "^9.1.4"
+      },
+      "dep_count": 67,
+      "scripts": []
+    }
+  ],
+  "version_files": {
+    ".fvmrc": "{\n  \"flutter\": \"3.50.4\"\n}"
+  },
+  "tests": {
+    "test dir": 16
+  },
+  "test_files": 16,
+  "ci": [],
+  "agent_files": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    ".claude",
+    ".gemini",
+    ".agents"
+  ],
+  "generated": [
+    "**/*.freezed.dart",
+    "**/*.g.dart",
+    "ios/build/",
+    "lib/generated/"
+  ],
+  "big_files": [],
+  "migrations": [],
+  "secret_files_tracked": 0,
+  "risks": [
+    "several stacks in one repo: dart/flutter, jvm/gradle, ruby",
+    "46 uncommitted change(s) in the working tree — never sweep them into a card"
+  ],
+  "risk_level": "low",
+  "suggested_gates": [
+    {
+      "name": "flutter-test",
+      "cmd": "flutter test",
+      "scope": "full",
+      "safe": false,
+      "why": "pubspec"
+    },
+    {
+      "name": "dart-analyze",
+      "cmd": "dart analyze {files}",
+      "scope": "file",
+      "safe": true,
+      "why": "pubspec"
+    },
+    {
+      "name": "make-lint",
+      "cmd": "make lint",
+      "scope": "full",
+      "safe": false,
+      "why": "Makefile"
+    }
+  ],
+  "docs": [
+    {
+      "kind": "readme",
+      "path": "README-SAMPLE.md",
+      "detail": "422 lines"
+    },
+    {
+      "kind": "readme",
+      "path": "README.md",
+      "detail": "258 lines"
+    },
+    {
+      "kind": "env example",
+      "path": ".env.example",
+      "detail": "2 lines"
+    },
+    {
+      "kind": "security",
+      "path": "SECURITY.md",
+      "detail": "21 lines"
+    }
+  ],
+  "rule_sources": [
+    {
+      "path": "AGENTS.md",
+      "section": "Conventions (always apply)",
+      "line": 10
+    },
+    {
+      "path": "AGENTS.md",
+      "section": "Security tooling (Snyk)",
+      "line": 39
+    }
+  ],
+  "suggested_protected_paths": [
+    "**/*.freezed.dart",
+    "**/*.g.dart",
+    "ios/build/**",
+    "lib/generated/**"
+  ]
+}

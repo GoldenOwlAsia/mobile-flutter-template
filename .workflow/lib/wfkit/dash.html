@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wf dashboard</title>
+<style>
+/* VOICE an operations console for one project where several AI agents work in lanes
+   IDEA Google-console tabs per lane on top; the Agents tab borrows 9router's provider grid: logo tile, bold name, status pill
+   COLOUR neutral surfaces, one blue accent; green done, amber needs you, red only for trouble
+   TYPE system sans only (no web fonts); mono for ids, models and numbers that line up
+   LAYOUT 1440: header, tabs, 4-up grids; 400: one column, tabs scroll sideways */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f9,#121214);--surface:light-dark(#ffffff,#1b1b1f);--raised:light-dark(#f9fafb,#232328);
+--ink:light-dark(#17181c,#ececef);--mute:light-dark(#5d6169,#9b9ea6);--faint:light-dark(#8a8e96,#6e717a);
+--line:light-dark(#e3e5e9,#2c2c32);--line2:light-dark(#d2d5db,#3a3a42);
+--blue:light-dark(#1a66d9,#7cacf8);--blue-bg:light-dark(#e9f1fe,#1a2638);
+--green:light-dark(#15803d,#6fd197);--green-bg:light-dark(#e8f6ee,#15291f);
+--amber:light-dark(#a35a00,#f5c451);--amber-bg:light-dark(#fdf4e1,#2f2817);
+--red:light-dark(#c62828,#f28b82);--red-bg:light-dark(#fdecea,#33201f);
+--grey-bg:light-dark(#f0f1f3,#26262b);
+--shadow:0 1px 2px light-dark(rgba(16,24,40,.05),rgba(0,0,0,.3));
+--r:10px;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.mono{font-family:var(--mono);font-size:12px}
+.mute{color:var(--mute)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* header */
+.bar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.appbar{display:flex;align-items:center;gap:10px 14px;padding:12px max(16px,3vw) 6px;flex-wrap:wrap;max-width:1440px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 13px var(--mono);flex:none}
+.brand b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--mute);font-size:12px;line-height:1.2}
+.appbar select{font:inherit;font-size:13px;background:var(--raised);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;max-width:min(420px,100%);flex:0 1 auto}
+.tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--faint)}.live.on i{background:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+.ib{display:inline-grid;place-items:center;height:32px;min-width:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--mute);cursor:pointer;font-size:12px;font-weight:600}
+.ib:hover{color:var(--ink);border-color:var(--line2)}
+.ib svg{width:16px;height:16px}
+.tabs{display:flex;gap:2px;padding:0 max(16px,3vw);overflow-x:auto;scrollbar-width:none;max-width:1440px;margin:0 auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:10px 12px 9px;cursor:pointer;white-space:nowrap;display:flex;gap:7px;align-items:center;font-size:14px;font-weight:500;border-radius:6px 6px 0 0}
+.tab:hover{color:var(--ink);background:var(--grey-bg)}
+.tab[aria-selected=true]{color:var(--blue);border-bottom-color:var(--blue)}
+.tab .d{width:7px;height:7px;border-radius:50%}
+.tab .cnt{font-size:11px;font-weight:600;background:var(--grey-bg);color:var(--mute);border-radius:999px;padding:0 7px;line-height:18px}
+.tab[aria-selected=true] .cnt{background:var(--blue-bg);color:var(--blue)}
+
+/* page */
+main{max-width:1440px;margin:0 auto;padding:24px max(16px,3vw) 56px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:22px;line-height:1.3;font-weight:600;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+.sub{color:var(--mute);margin:4px 0 0;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:13px}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:28px 0 12px}
+.sec h2{font-size:16px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px}
+.n{color:var(--mute);font-weight:500;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.card+.card{margin-top:16px}
+.card>h3{font-size:14px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.link{background:none;border:0;color:var(--blue);cursor:pointer;font-size:13px;font-weight:500;padding:4px 0;display:inline-flex;gap:4px;align-items:center}
+.link:hover{text-decoration:underline}
+code{font:12px var(--mono);background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+.empty{display:grid;place-items:center;text-align:center;gap:6px;color:var(--mute);padding:28px 16px;border:1px dashed var(--line2);border-radius:var(--r);font-size:13px}
+.empty svg{width:28px;height:28px;color:var(--faint)}
+.empty.sm{padding:14px;border:0}
+.note{color:var(--mute);font-size:12px;margin:12px 0 0}
+
+/* chips, pills, tiles */
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:500;white-space:nowrap;line-height:20px}
+.chip i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-working{background:var(--blue-bg);color:var(--blue)}.c-working i{animation:pulse 1.4s infinite}
+.c-waiting{background:var(--amber-bg);color:var(--amber)}.c-stuck,.c-limit{background:var(--red-bg);color:var(--red)}
+.c-done{background:var(--green-bg);color:var(--green)}.c-stopped{background:var(--grey-bg);color:var(--mute)}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.c-working i{animation:none}}
+.tag{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:6px;padding:0 7px;font-size:12px;line-height:20px;color:var(--mute);white-space:nowrap;background:none}
+button.tag{cursor:pointer}button.tag:hover{color:var(--blue);border-color:var(--blue)}
+.tile{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none;color:#fff;font:700 12px var(--mono)}
+.tile svg{width:20px;height:20px}
+.tile.sm{width:24px;height:24px;border-radius:6px;font-size:10px}.tile.sm svg{width:14px;height:14px}
+.p-claude{background:#d97757}.p-codex{background:light-dark(#111,#2f2f35)}.p-cursor{background:light-dark(#26262b,#3a3a42)}
+.p-gemini{background:linear-gradient(135deg,#4285f4,#9b72cb 60%,#d96570)}.p-other{background:#6b7280}
+
+/* overview */
+.alert{display:flex;gap:12px;border-radius:var(--r);padding:14px 16px;margin-bottom:16px;border:1px solid transparent}
+.alert svg{width:20px;height:20px;flex:none;margin-top:1px}
+.alert.warn{background:var(--amber-bg);color:var(--amber)}.alert.ok{background:var(--green-bg);color:var(--green);align-items:center}
+.alert b{display:block;margin-bottom:6px;font-weight:600}
+.alert ul{margin:0;padding:0;list-style:none;color:var(--ink)}.alert li{margin:4px 0;padding-left:14px;position:relative}
+.alert li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.kpi span{color:var(--mute);font-size:12.5px;font-weight:500}
+.kpi b{display:block;font-size:28px;line-height:1.2;font-weight:600;margin:4px 0 10px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi b small{font-size:15px;color:var(--mute);font-weight:500}
+.prog{height:6px;background:var(--grey-bg);border-radius:3px;overflow:hidden;display:flex}
+.prog i{display:block;height:100%}.prog .g{background:var(--green)}.prog .b{background:var(--blue)}.prog .a{background:var(--amber)}.prog .r{background:var(--red)}
+.grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.lgrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.lane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.lane:hover{border-color:var(--blue)}
+.lane .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.lane .name{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}
+.lane .doing{color:var(--mute);font-size:13px;min-height:2.9em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lane .foot{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.rows{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .r{text-align:right;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .r b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+
+/* plans */
+.plist{display:flex;flex-direction:column;gap:10px}
+.pitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,240px) 16px;gap:6px 20px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;text-align:left;width:100%}
+.pitem:hover{border-color:var(--blue)}
+.pitem .t{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem .m{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:12.5px;margin-top:5px}
+.pitem .pg{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pitem>svg{width:16px;height:16px;color:var(--faint);transform:rotate(-90deg)}
+@media(max-width:700px){.pitem{grid-template-columns:minmax(0,1fr)}.pitem>svg{display:none}}
+.goal{margin:0 0 16px;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;white-space:pre-wrap;box-shadow:var(--shadow)}
+.goal b{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.lanehd{display:flex;justify-content:space-between;gap:8px;padding:9px 16px;background:var(--raised);font-size:12.5px;font-weight:600;color:var(--mute);border-top:1px solid var(--line)}
+.lanehd:first-child{border-top:0}
+.crow{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto 16px;gap:4px 12px;align-items:center;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;width:100%;text-align:left}
+.lanehd+.crow{border-top:0}
+.crow:hover{background:var(--raised)}
+.crow .id{font:12px var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crow .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.crow .df{font:11.5px var(--mono);color:var(--mute);border:1px solid var(--line2);border-radius:4px;padding:0 5px}
+.crow .pill{font-family:var(--sans)}
+.crow>svg{width:16px;height:16px;color:var(--faint);transition:transform .15s}
+.crow[aria-expanded=true]{background:var(--raised)}.crow[aria-expanded=true]>svg{transform:rotate(180deg)}
+.cdet{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 14px;margin:0;padding:4px 16px 16px 92px;background:var(--raised);font-size:13px}
+.cdet dt{color:var(--mute)}.cdet dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:700px){.crow{grid-template-columns:52px minmax(0,1fr) auto 16px}.crow .df{display:none}.cdet{padding-left:16px;grid-template-columns:minmax(0,1fr)}.cdet dt{margin-top:6px}}
+button.pill{cursor:pointer}button.pill:hover{outline:1px solid var(--blue)}
+.rows .wl{margin:0;background:var(--raised)}
+.ar .t .tag{margin-left:8px;vertical-align:1px}
+.wbtn{border:0;background:none;color:var(--blue);cursor:pointer;font-size:12px;padding:0;display:inline-flex;align-items:center;gap:2px}
+.wbtn svg{width:14px;height:14px;transition:transform .15s}.wbtn[aria-expanded=true] svg{transform:rotate(180deg)}
+.more{display:block;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--blue);cursor:pointer;padding:10px 16px;font-size:13px;font-weight:500;text-align:left}
+.more:hover{background:var(--grey-bg)}
+
+/* agents (9router-style grid) */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:6px}
+.seg{display:inline-flex;background:var(--grey-bg);border-radius:9px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:7px;padding:5px 11px;cursor:pointer;color:var(--mute);font-size:13px;font-weight:500;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg .k{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1px solid var(--line2);background:var(--surface);border-radius:999px;padding:3px 11px;font-size:12.5px;cursor:pointer;color:var(--mute);display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.fchip i{width:6px;height:6px;border-radius:50%}
+.fchip:hover{color:var(--ink)}
+.fchip[aria-pressed=true]{background:var(--blue-bg);border-color:transparent;color:var(--blue);font-weight:500}
+.ac{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.ac.s-stuck,.ac.s-limit{border-color:light-dark(#f3c4bf,#5a2d2a)}
+.ac.s-waiting{border-color:light-dark(#f1dcaa,#4a3d1e)}
+.ac-h{display:flex;gap:12px;align-items:flex-start}
+.ac-t{flex:1}
+.ac-name{font-weight:600;font-size:14.5px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.ac-sub{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;margin-top:5px;color:var(--mute)}
+.ac-sub .mono{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ac-doing{margin:0;font-size:13px;color:var(--mute);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:calc(3em + 18px)}
+.ac-doing span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.ac-doing.none{color:var(--faint)}
+.ac-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.ac-stats div{display:flex;flex-direction:column}
+.ac-stats dt{font-size:11.5px;color:var(--mute)}
+.ac-stats dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-spark{height:34px;border-bottom:1px solid var(--line)}
+.ac-spark svg{display:block;width:100%;height:34px}
+.ac-spark .nil{font-size:12px;color:var(--faint);line-height:34px}
+.ac-more{border:0;border-top:1px solid var(--line);background:none;margin:0 -16px -16px;padding:10px 16px;cursor:pointer;color:var(--blue);font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 var(--r) var(--r)}
+.ac-more:hover{background:var(--grey-bg)}
+.ac-more svg{width:16px;height:16px;transition:transform .15s}
+.ac-more[aria-expanded=true] svg{transform:rotate(180deg)}
+.wl{list-style:none;margin:4px -16px -16px;padding:0;border-top:1px solid var(--line);max-height:340px;overflow:auto}
+.wl li{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line);font-size:13px}
+.wl li:first-child{border-top:0}
+.wl .dot{width:7px;height:7px;border-radius:50%}
+.wl .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.wl .s{grid-column:2/4;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl .r{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pgroup{display:flex;align-items:center;gap:10px}
+
+/* lane page */
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.split{grid-template-columns:minmax(0,1fr)}}
+.flow{padding-left:2px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;position:relative;padding-bottom:18px}
+.step:not(:last-child)::before{content:"";position:absolute;left:13px;top:30px;bottom:2px;width:2px;background:var(--line)}
+.node{width:28px;height:28px;border-radius:50%;border:2px solid var(--line2);background:var(--surface);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--mute);position:relative;z-index:1}
+.node.done{background:var(--green);border-color:var(--green);color:var(--surface)}.node.run{border-color:var(--blue);color:var(--blue)}
+.node.wait{border-color:var(--amber);color:var(--amber)}.node.bad{border-color:var(--red);color:var(--red)}
+.step .lbl{font-weight:600;font-size:13.5px;margin:3px 0 8px;display:flex;gap:8px;align-items:baseline}
+.step .lbl span{color:var(--mute);font-weight:400;font-size:12px;font-variant-numeric:tabular-nums}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line2);border-radius:6px;padding:2px 8px;font:12px var(--mono);background:var(--surface);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.pill.ACCEPTED{background:var(--green-bg);border-color:transparent;color:var(--green)}
+.pill.RUNNING,.pill.RED{background:var(--blue-bg);border-color:transparent;color:var(--blue)}
+.pill.REVIEW,.pill.REWORK{background:var(--amber-bg);border-color:transparent;color:var(--amber)}
+.pill.BLOCKED{background:var(--red-bg);border-color:transparent;color:var(--red)}
+.pill.DEFERRED{border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:6px;padding-top:14px;border-top:1px solid var(--line)}
+.legend .pill{font-family:var(--sans)}
+
+/* activity */
+.ev{display:grid;grid-template-columns:48px 10px minmax(0,1fr);gap:2px 12px;padding:9px 0;position:relative}
+.ev time{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;padding-top:1px}
+.ev .k{width:8px;height:8px;border-radius:50%;background:var(--line2);margin-top:7px}
+.ev.good .k{background:var(--green)}.ev.run .k{background:var(--blue)}.ev.warn .k{background:var(--amber)}.ev.bad .k{background:var(--red)}
+.ev .d{grid-column:3;color:var(--mute);font-size:12.5px;overflow-wrap:anywhere}
+.ev.bad>span:not(.k){color:var(--red)}
+.ev+.ev{border-top:1px solid var(--line)}
+
+/* tokens */
+.hbar{display:grid;grid-template-columns:minmax(90px,200px) minmax(0,1fr) 64px;gap:12px;align-items:center;margin:10px 0;font-size:13px}
+.hbar>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar i{display:block;height:8px;border-radius:4px;background:var(--blue)}
+.hbar span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+.st-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 18px;color:var(--mute);font-size:13px}
+.st-flow b{color:var(--ink);font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.st-presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.st-presets span{color:var(--mute);font-size:13px;margin-right:4px}
+.pbtn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;text-align:left;line-height:1.25}
+.pbtn small{display:block;color:var(--mute);font-size:11.5px}.pbtn:hover,.pbtn:focus-visible{border-color:var(--blue);outline:none}
+.tiers{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}@media(min-width:700px){.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1300px){.tiers{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tier{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.tier.chg{border-color:var(--blue)}
+.tier-h{display:flex;align-items:baseline;gap:10px}.tier-h b{font-size:26px;line-height:1}.tier-h span{color:var(--mute);font-size:13px}
+.lbl{font-size:11.5px;color:var(--mute);text-transform:none;margin-bottom:6px;font-weight:600}
+.segs{display:flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.segs button{flex:1 1 auto;border:0;background:none;border-radius:7px;padding:7px 8px;min-height:34px;cursor:pointer;font-size:13px;color:var(--mute);white-space:nowrap}
+.segs button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.segs button:focus-visible{outline:2px solid var(--blue)}
+.tier select,.tier input{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 9px;min-height:36px;width:100%}
+.tier-f{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute)}.tier-f b{color:var(--ink)}
+.st-info{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.st-info span{font-size:12.5px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.st-info b{color:var(--ink);font-weight:600}
+.savebar{position:sticky;bottom:16px;margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--blue);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
+.savebar span{flex:1 1 200px;font-size:13.5px}
+.btnp{border:0;border-radius:9px;padding:9px 16px;min-height:40px;font-weight:600;cursor:pointer;background:#2563eb;color:#fff}
+.btng{border:1px solid var(--line);border-radius:9px;padding:9px 16px;min-height:40px;cursor:pointer;background:var(--surface)}
+.saved{color:#059669;font-weight:600}.err{color:#dc2626;font-weight:600}
+th{font-weight:500;color:var(--mute);font-size:12px;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child{max-width:320px;overflow:hidden;text-overflow:ellipsis}
+tr:last-child td{border-bottom:0}
+details summary{cursor:pointer;color:var(--blue);margin-top:14px;font-size:13px;font-weight:500}
+details table{margin-top:10px}
+
+@media(max-width:600px){
+  .appbar{padding-top:10px}.appbar select{order:3;flex:1 1 100%;max-width:100%}
+  .live span{display:none}.live{padding:6px}
+  h1{font-size:19px}main{padding-top:18px}
+  .row{grid-template-columns:auto minmax(0,1fr) auto}.row .hide-s{display:none}
+  .hbar{grid-template-columns:minmax(70px,110px) minmax(0,1fr) 54px}
+  .hide-s{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi{padding:12px}.kpi b{font-size:22px;margin:2px 0 8px}.kpi b small{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="appbar">
+    <div class="brand"><div class="logo">wf</div><div><b id="project">wf</b><small id="tagline">dashboard</small></div></div>
+    <select id="plan" aria-label="plan"></select>
+    <div class="tools">
+      <span class="live" id="live" title=""><i></i><span id="upd"></span></span>
+      <button class="ib" id="lang" type="button" aria-label="language"></button>
+      <button class="ib" id="theme" type="button" aria-label="theme"></button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+</div>
+<main id="view"></main>
+<script>
+{
+const VI={plansTab:"Plan",plansSub:"Mọi plan của dự án. Bấm vào một plan để xem từng thẻ.",openPl:"Đang mở",closedPl:"Đã xong và đã đóng",
+  allPlans:"Tất cả plan",goal:"Mục tiêu",doT:"Việc cần làm",doneT:"Xong khi",filesT:"File được sửa",depsT:"Phụ thuộc",whereT:"Nơi làm",
+  noteT:"Ghi chú gần nhất",triesT:"Số lần làm lại",agentT:"Agent",diffT:"Độ khó",signed:"ký bởi",noPlans:"Chưa có plan nào.",openPlan:"Xem chi tiết plan",
+  gNeed:"Cần bạn",gWork:"Đang làm",gIdle:"Chờ agent khác",gOff:"Đã dừng",showOff:"Hiện {n} phiên đã dừng",hideOff:"Ẩn phiên đã dừng",
+  overview:"Tổng quan",tokens:"Token",activity:"Hoạt động",coord:"Điều phối",lane:"Làn",agentsTab:"Agents",
+  needs:"Cần bạn xử lý",none:"Không có việc nào đang chờ bạn.",agentsOn:"Agent đang làm",progress:"Tiến độ plan",waitingYou:"Việc chờ bạn",tok24:"Token 24 giờ",
+  agents:"Agent",tok:"Token",last:"Lần cuối",workersCap:"Worker",workers:"worker",
+  flow:"Luồng công việc",wave:"Đợt",cards:"thẻ",done:"xong",mgr:"Manager của làn",noMgr:"Chưa thấy phiên agent nào cho làn này.",
+  recentWorkers:"Worker gần đây",noAct:"Chưa có hoạt động.",byAgent:"Theo agent",byLane:"Theo làn",detail:"Theo plan và theo thẻ",
+  noPlan:"Chưa có plan",noPlanHint:"Tạo plan bằng lệnh",ago:"trước",now:"vừa xong",
+  draft:"Plan chưa được ký. Chạy trong terminal của bạn:",changed:"Plan bị sửa sau khi ký. Ký lại:",
+  waitAgent:"đang chờ bạn trả lời",limit:"hết quota",stuck:"không có động tĩnh hơn 10 phút",review:"chờ review",blocked:"bị chặn",guard:"Guard chặn",
+  na:"Không đọc được trên máy này",cost:"Khai giá trong config usage.prices_per_mtok để tính tiền",
+  lanes:"Các làn",viewAll:"Xem tất cả agent",agentsSub:"Mọi phiên agent của dự án trong 24 giờ qua, mới nhất trước.",
+  all:"Tất cả",noAgents:"Chưa thấy phiên agent nào trong 24 giờ qua.",noMatch:"Không có agent nào khớp bộ lọc.",clear:"Bỏ lọc",
+  showW:"Xem {n} worker",hideW:"Ẩn worker",noBurn:"Không có số liệu token",busy:"đang làm",attn:"Cần chú ý",
+  days14:"14 ngày theo model",cols:["","tổng","input","output","cache đọc","cache ghi","lượt gọi","chi phí"],
+  tokSub:"Token theo làn và theo agent trong 24 giờ qua.",actSub:"Sự kiện của plan đang chọn, mới nhất trước.",
+  live:"Đang cập nhật trực tiếp",offline:"Mất kết nối",theme:{auto:"Theo hệ thống",light:"Sáng",dark:"Tối"},
+  ST:{working:"Đang làm",waiting:"Chờ bạn",idle:"Chờ agent khác",stuck:"Có thể kẹt",limit:"Hết quota",done:"Xong",stopped:"Đã dừng"},
+  CS:{TODO:"Chờ",DEFERRED:"Hoãn",RUNNING:"Đang làm",RED:"Test đã viết",REVIEW:"Chờ review",REWORK:"Làm lại",BLOCKED:"Bị chặn",ACCEPTED:"Xong"},
+  P:{DRAFT:"chưa ký",APPROVED:"đã ký",ACTIVE:"đang chạy",BLOCKED:"bị chặn",CHANGED:"bị sửa sau khi ký",DONE:"hoàn thành",CLOSED:"đã đóng",ERROR:"lỗi"},
+  E:{"card.started":"{a} bắt đầu {c}","card.red":"{c}: đã viết test trước","card.done":"{c} xong, chờ review","card.accepted":"{c} được chấp nhận",
+  "card.rework":"{c} phải làm lại","card.blocked":"{c} bị chặn","card.deferred":"{c} được hoãn","card.reset":"{c} được mở lại","plan.created":"Tạo plan","plan.reimported":"Nạp lại bản nháp từ plan nguồn",
+  "plan.approved":"{b} ký plan","plan.revoked":"{b} rút chữ ký","plan.closed":"Đóng plan","plan.reopened":"Mở lại plan","lane.request":"Làn {f} nhờ làn {t}",
+  "stack.unlocked":"{b} mở khoá stack 12 giờ","guard.blocked":"Guard chặn {a}","note":"Ghi chú"}};
+const EN={plansTab:"Plans",plansSub:"Every plan of this project. Open one to see its cards.",openPl:"Open",closedPl:"Done and closed",
+  allPlans:"All plans",goal:"Goal",doT:"What to do",doneT:"Done when",filesT:"Files it may edit",depsT:"Depends on",whereT:"Workspace",
+  noteT:"Latest note",triesT:"Rework count",agentT:"Agent",diffT:"Difficulty",signed:"signed by",noPlans:"No plan yet.",openPlan:"Open the plan",
+  gNeed:"Needs you",gWork:"Working",gIdle:"Waiting on agents",gOff:"Stopped",showOff:"Show {n} stopped sessions",hideOff:"Hide stopped sessions",
+  overview:"Overview",tokens:"Tokens",activity:"Activity",coord:"Coordinator",lane:"Lane",agentsTab:"Agents",
+  needs:"Needs you",none:"Nothing is waiting for you.",agentsOn:"Agents working",progress:"Plan progress",waitingYou:"Waiting on you",tok24:"Tokens, 24 h",
+  agents:"Agents",tok:"Tokens",last:"Last seen",workersCap:"Workers",workers:"workers",
+  flow:"Workflow",wave:"Wave",cards:"cards",done:"done",mgr:"Lane manager",noMgr:"No agent session seen for this lane yet.",
+  recentWorkers:"Recent workers",noAct:"No activity yet.",byAgent:"By agent",byLane:"By lane",detail:"By plan and by card",
+  noPlan:"No plan yet",noPlanHint:"Create one with",ago:"ago",now:"just now",
+  draft:"The plan is not signed. Run in your terminal:",changed:"The plan changed after signing. Sign again:",
+  waitAgent:"is waiting for your reply",limit:"out of quota",stuck:"silent for over 10 minutes",review:"waiting for review",blocked:"blocked",guard:"Guard blocked",
+  na:"Not readable on this machine",cost:"Set prices in config usage.prices_per_mtok to see cost",
+  lanes:"Lanes",viewAll:"View all agents",agentsSub:"Every agent session of this project in the last 24 hours, newest first.",
+  all:"All",noAgents:"No agent session in the last 24 hours.",noMatch:"No agent matches these filters.",clear:"Clear filters",
+  showW:"Show {n} workers",hideW:"Hide workers",noBurn:"No token data",busy:"busy",attn:"Need attention",
+  days14:"14 days by model",cols:["","total","input","output","cache read","cache write","calls","cost"],
+  tokSub:"Tokens by lane and by agent over the last 24 hours.",actSub:"Events of the selected plan, newest first.",
+  live:"Live updates on",offline:"Disconnected",theme:{auto:"System",light:"Light",dark:"Dark"},
+  ST:{working:"Working",waiting:"Needs you",idle:"Waiting on agents",stuck:"Maybe stuck",limit:"Out of quota",done:"Done",stopped:"Stopped"},
+  CS:{TODO:"Queued",DEFERRED:"Deferred",RUNNING:"Working",RED:"Test written",REVIEW:"In review",REWORK:"Rework",BLOCKED:"Blocked",ACCEPTED:"Done"},
+  P:{DRAFT:"not signed",APPROVED:"signed",ACTIVE:"running",BLOCKED:"blocked",CHANGED:"changed after signing",DONE:"done",CLOSED:"closed",ERROR:"error"},
+  E:{"card.started":"{a} started {c}","card.red":"{c}: failing test written","card.done":"{c} finished, in review","card.accepted":"{c} accepted",
+  "card.rework":"{c} sent back","card.blocked":"{c} blocked","card.deferred":"{c} deferred","card.reset":"{c} reopened","plan.created":"Plan created","plan.reimported":"Draft re-imported from its source",
+  "plan.approved":"{b} signed the plan","plan.revoked":"{b} withdrew the signature","plan.closed":"Plan closed","plan.reopened":"Plan reopened",
+  "lane.request":"Lane {f} asks lane {t}","stack.unlocked":"{b} unlocked the stack","guard.blocked":"Guard blocked {a}","note":"Note"}};
+const DOT={working:"var(--blue)",waiting:"var(--amber)",idle:"var(--faint)",stuck:"var(--red)",limit:"var(--red)",done:"var(--green)",stopped:"var(--faint)"};
+const STATES=["working","waiting","idle","stuck","limit","done","stopped"];
+const PROV={claude:"Claude Code",codex:"Codex",cursor:"Cursor",gemini:"Gemini CLI"};
+const GLYPH={claude:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>',
+  codex:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M12 18h7"/></svg>',
+  cursor:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 8-6.2 1.6L10 19z"/></svg>',
+  gemini:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z"/></svg>'};
+const ICON={sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>',
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/></svg>'};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const SET={vi:{tab:"Cài đặt",title:"Model và effort theo độ khó",
+  sub:"Thẻ khó dùng model mạnh, thẻ dễ dùng model rẻ. Thay đổi áp dụng từ thẻ giao tiếp theo; thẻ có thể ghi đè bằng dòng - Agent:.",
+  f1:"Agent viết plan",f2:"AI chấm độ khó S/M/L/XL",f3:"Bảng này chọn model, effort",f4:"Worker làm thẻ",
+  quick:"Chọn nhanh:",pre:{save:["Tiết kiệm"],bal:["Cân bằng (đề xuất)"],best:["Chất lượng cao"]},def:"Mặc định",anyAgent:"Tự chọn",
+  unsaved:"Có thay đổi chưa lưu.",
+  diff:"Độ khó",agent:"Agent",model:"Model",effort:"Effort",save:"Lưu",undo:"Hoàn tác",saved:"Đã lưu. Áp dụng từ thẻ giao tiếp theo.",
+  hint:{S:"sửa nhỏ, một file",M:"vài file, có test",L:"nhiều module, cần thiết kế",XL:"rủi ro cao, kiến trúc"},
+  worker:"wf-worker",none:"chưa cài (--preset claude)",
+  log:"Đổi gần đây"},
+ en:{tab:"Settings",title:"Model and effort by difficulty",
+  sub:"Hard cards get a strong model, easy cards a cheap one. Changes apply from the next dispatched card; a card can override with its - Agent: line.",
+  f1:"Agent writes the plan",f2:"AI rates S/M/L/XL",f3:"This table picks model, effort",f4:"Worker does the card",
+  quick:"Quick pick:",pre:{save:["Economy"],bal:["Balanced (suggested)"],best:["High quality"]},def:"Default",anyAgent:"Auto",
+  unsaved:"You have unsaved changes.",
+  diff:"Difficulty",agent:"Agent",model:"Model",effort:"Effort",save:"Save",undo:"Undo",saved:"Saved, applies from the next dispatched card",
+  hint:{S:"small edit, one file",M:"a few files, with tests",L:"several modules, needs design",XL:"high risk, architecture"},
+  worker:"wf-worker",none:"not installed (--preset claude)",
+  log:"Recent changes"}};
+let dirty=false,setMsg="";
+let S=null,T=VI,sel=null,tab=(location.hash||"#overview").slice(1),fa="all";
+let langPref=store("wf.lang"),theme=store("wf.theme")||"auto",online=false;
+const openW=new Set(),openC=new Set(),seen=new Set();let cf="all",showOff=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null?"–":n>=1e9?(n/1e9).toFixed(1)+"B":n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(1)+"k":String(n);
+const pct=(a,b)=>(100*a/Math.max(1,b)).toFixed(1);
+function ago(ts){if(!ts)return"–";const s=(Date.now()-new Date(ts))/1000;if(s<45)return T.now;const en=T===EN;
+  const v=s<3600?Math.round(s/60)+(en?" min":" phút"):s<86400?Math.round(s/3600)+(en?" h":" giờ"):Math.round(s/86400)+(en?" d":" ngày");return v+" "+T.ago}
+const chip=st=>`<span class="chip c-${esc(st)}"><i></i>${esc(T.ST[st]||st)}</span>`;
+const laneName=k=>k?T.lane+" "+k.toUpperCase():T.coord;
+const provName=p=>PROV[p]||String(p||"?");
+const tile=(p,sm)=>{const k=PROV[p]?p:"other";return `<span class="tile ${sm?"sm ":""}p-${k}" title="${esc(provName(p))}">${GLYPH[p]||esc(String(p||"?").slice(0,2).toUpperCase())}</span>`};
+function spark(b,w,h){if(!b||!b.some(v=>v))return"";const W=w||180,H=h||34,m=Math.max(1,...b),st=W/(b.length-1),
+  pts=b.map((v,i)=>`${(i*st).toFixed(1)},${(H-2-(H-6)*v/m).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="${W}" height="${H}" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" fill="var(--blue)" fill-opacity=".1"/><polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`}
+const empty=(msg,sm)=>`<div class="empty${sm?" sm":""}">${sm?"":ICON.inbox}<div>${msg}</div></div>`;
+const short=c=>{const m=/^\[([^\]]+)\]\s*(.*)$/.exec(c.title||"");return m?[m[1],m[2]]:[c.id,c.title]};
+function waves(cs){const w={},done=new Set();let left=cs.slice(),n=0;
+  while(left.length&&n<99){n++;const now=left.filter(c=>(c.deps||[]).every(d=>done.has(d)||!cs.find(x=>x.id===d)));
+    if(!now.length){left.forEach(c=>w[c.id]=n);break}now.forEach(c=>{w[c.id]=n;done.add(c.id)});left=left.filter(c=>!done.has(c.id))}return w}
+function sentence(e){return (T.E[e.event]||e.event).replace("{a}",e.agent||"agent").replace("{c}",e.card||"").replace("{b}",e.by||"")
+  .replace("{f}",(e.data&&e.data.from)||e.lane||"?").replace("{t}",(e.data&&e.data.to)||e.to||"?")}
+async function load(){try{const r=await fetch("/api/state",{cache:"no-store"});S=await r.json();render()}
+  catch(e){online=false;chrome()}}
+function plan(){return (S.plans||[]).find(p=>p.id===sel)}
+function laneKeys(){const p=plan(),ks=new Set((S.lanes||[]).map(x=>String(x).toLowerCase()));(p?p.cards:[]).forEach(c=>c.lane&&ks.add(c.lane));(S.agents||[]).forEach(a=>a.lane&&ks.add(a.lane));return [...ks].sort()}
+function laneAgents(k){return (S.agents||[]).filter(a=>(a.lane||"")===k)}
+function go(t){const [b,pid,cid]=t.split("/");if(b==="plans"&&pid!==sel)cf="all";
+  tab=t;history.pushState(null,"","#"+t);if(!cid)scrollTo(0,0);render()}
+function chrome(){
+  T=(langPref||(S&&S.language)||"vi").startsWith("vi")?VI:EN;document.documentElement.lang=T===VI?"vi":"en";
+  if(theme==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;
+  $("theme").innerHTML=ICON[theme==="auto"?"auto":theme==="dark"?"moon":"sun"];$("theme").title=T.theme[theme];
+  $("lang").textContent=T===VI?"VI":"EN";$("lang").title=T===VI?"English":"Tiếng Việt";
+  $("live").classList.toggle("on",online);$("live").title=online?T.live:T.offline;
+  if(!S){$("upd").textContent=T.offline;return}
+  $("upd").textContent=online?new Date(S.generated).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}):T.offline;
+}
+function render(){
+  if(!S)return chrome();
+  chrome();
+  $("project").textContent=S.project||"wf";document.title=(S.project||"wf")+" · wf dashboard";
+  const plans=S.plans||[];
+  const [hb,hp,hc]=tab.split("/");
+  if(hb==="plans"&&hp&&hp!==sel&&plans.find(p=>p.id===hp)){sel=hp;store("wf.plan",sel)}
+  if(hc&&!seen.has(tab)){seen.add(tab);openC.add(hp+"/"+hc);setTimeout(()=>{const el=$("c-"+hc);el&&el.scrollIntoView({block:"center"})})}
+  if(!sel||!plans.find(p=>p.id===sel))sel=store("wf.plan");
+  if(!plans.find(p=>p.id===sel)){const a=plans.find(p=>["ACTIVE","BLOCKED","APPROVED","DRAFT"].includes(p.state));sel=(a||plans[0]||{}).id||null}
+  $("plan").innerHTML=plans.map(p=>`<option value="${esc(p.id)}" ${p.id===sel?"selected":""}>${esc(p.title)}</option>`).join("");
+  $("plan").hidden=!plans.length;
+  const lanes=laneKeys(),ag=S.agents||[];
+  const openN=plans.filter(p=>!["DONE","CLOSED"].includes(p.state)).length,base=tab.split("/")[0];
+  const tabs=[["overview",T.overview,null,null],["plans",T.plansTab,null,openN],["agents",T.agentsTab,null,ag.length]].concat(lanes.map(k=>["lane-"+k,laneName(k),k,null]))
+    .concat([["tokens",T.tokens,null,null],["activity",T.activity,null,null],["settings",(T===VI?SET.vi:SET.en).tab,null,null]]);
+  if(!tabs.find(t=>t[0]===base))tab="overview";
+  $("tabs").innerHTML=tabs.map(([id,l,k,c])=>{const st=k!=null?(laneAgents(k)[0]||{}).state:null;
+    return `<button class="tab" role="tab" aria-selected="${id===tab.split("/")[0]}" data-go="${esc(id)}">${st?`<span class="d" style="background:${DOT[st]||"var(--faint)"}"></span>`:""}${esc(l)}${c!=null?`<span class="cnt">${c}</span>`:""}</button>`}).join("");
+  const v=$("view");
+  if(tab==="settings"&&dirty)return;
+  v.innerHTML=tab==="settings"?settingsPage():tab==="overview"?overview(lanes):tab==="agents"?agentsPage():tab.startsWith("plans")?plansPage(tab.split("/")[1]):tab==="tokens"?tokens(lanes):tab==="activity"?activity():lanePage(tab.slice(5));
+}
+function needs(){const p=plan(),it=[];
+  if(p&&p.state==="DRAFT")it.push(`${T.draft} <code>.workflow/wf approve ${esc(p.id)}</code>`);
+  if(p&&p.state==="CHANGED")it.push(`${T.changed} <code>.workflow/wf approve ${esc(p.id)}</code>`);
+  (S.agents||[]).forEach(a=>{if(a.state==="waiting"&&Date.now()-new Date(a.last)<2*36e5)it.push(`<b style="display:inline">${esc(a.title)}</b> ${T.waitAgent} · ${ago(a.last)}`);
+    if(a.state==="limit")it.push(`<b style="display:inline">${esc(a.title)}</b>: ${T.limit} · ${esc(a.doing)}`);
+    if(a.state==="stuck")it.push(`<b style="display:inline">${esc(a.title)}</b>: ${T.stuck}`)});
+  if(p)p.cards.filter(c=>c.status==="BLOCKED").forEach(c=>it.push(`${esc(short(c)[0])} ${T.blocked}: ${esc(c.msg)}`));
+  if(p){const r=p.cards.filter(c=>c.status==="REVIEW").length;if(r)it.push(`${r} ${T.cards} ${T.review}`)}
+  (S.events||[]).filter(e=>e.event==="guard.blocked"&&Date.now()-new Date(e.ts)<36e5).slice(-2).forEach(e=>it.push(`${T.guard} ${esc(e.agent)} · ${ago(e.ts)}: ${esc((e.msg||"").split(":")[0])}`));
+  return it}
+function planHead(p){
+  if(!p)return `<div class="ph"><div><h1>${T.noPlan}</h1><p class="sub">${T.noPlanHint} <code>wf plan new</code></p></div></div>`;
+  const tone={ACTIVE:"working",APPROVED:"working",DONE:"done",CLOSED:"stopped",DRAFT:"waiting",CHANGED:"waiting",BLOCKED:"stuck",ERROR:"stuck"}[p.state]||"stopped";
+  return `<div class="ph"><div><h1>${esc(p.title)}</h1><p class="sub"><span class="chip c-${tone}"><i></i>${esc(T.P[p.state]||p.state)}</span>
+    <span class="mono">${esc(p.id)}</span>${p.branch?`<span class="tag mono">${esc(p.branch)}</span>`:""}</p></div>
+    ${tab==="overview"?`<button class="link" data-go="plans/${esc(p.id)}">${T.openPlan} →</button>`:""}</div>`}
+function overview(lanes){
+  const p=plan(),ag=S.agents||[],it=needs();
+  const cs=p?p.cards:[],n=st=>cs.filter(c=>st.includes(c.status)).length,tot=cs.length;
+  const work=ag.filter(a=>a.state==="working").length,tok=ag.reduce((a,b)=>a+(b.tokens||0),0);
+  let h=planHead(p);
+  h+=it.length?`<div class="alert warn">${ICON.warn}<div><b>${T.needs} · ${it.length}</b><ul>${it.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`:`<div class="alert ok">${ICON.ok}<span>${T.none}</span></div>`;
+  h+=`<div class="kpis">
+    <div class="kpi"><span>${T.agentsOn}</span><b>${work}<small> / ${ag.length}</small></b><div class="prog"><i class="b" style="width:${pct(work,ag.length)}%"></i></div></div>
+    <div class="kpi"><span>${T.progress}</span><b>${n(["ACCEPTED"])}<small> / ${tot} ${T.cards}</small></b><div class="prog"><i class="g" style="width:${pct(n(["ACCEPTED"]),tot)}%"></i><i class="b" style="width:${pct(n(["RUNNING","RED"]),tot)}%"></i><i class="a" style="width:${pct(n(["REVIEW","REWORK"]),tot)}%"></i><i class="r" style="width:${pct(n(["BLOCKED"]),tot)}%"></i></div></div>
+    <div class="kpi"><span>${T.waitingYou}</span><b>${it.length}</b><div class="prog"><i class="a" style="width:${it.length?100:0}%"></i></div></div>
+    <div class="kpi"><span>${T.tok24}</span><b>${fmt(tok)}</b><div class="prog"><i class="b" style="width:100%;opacity:.35"></i></div></div></div>`;
+  const tiles=[""].concat(lanes).map(k=>{const a=laneAgents(k)[0],lc=cs.filter(c=>(c.lane||"")===k),d=lc.filter(c=>c.status==="ACCEPTED").length;
+    if(k===""&&!a)return"";const busy=(a?a.workers:[]).filter(w=>w.state==="working").length;
+    return `<button class="lane" ${k?`data-go="lane-${esc(k)}"`:`data-go="agents"`}><div class="top"><span class="name">${a?tile(a.agent,true):""}${esc(laneName(k))}</span>${a?chip(a.state):`<span class="chip c-stopped"><i></i>–</span>`}</div>
+      <div class="doing">${a?`<b style="color:var(--ink);font-weight:500">${esc(a.title)}</b> · ${esc(a.doing||"")}`:esc(T.noMgr)}</div>
+      <div class="prog"><i class="g" style="width:${pct(d,lc.length)}%"></i><i class="b" style="width:${pct(lc.filter(c=>["RUNNING","RED"].includes(c.status)).length,lc.length)}%"></i></div>
+      <div class="foot"><span>${lc.length?d+" / "+lc.length+" "+T.cards:"–"}</span><span>${a?busy+"/"+a.workers.length+" "+T.workers+" · "+fmt(a.tokens):""}</span></div></button>`}).join("");
+  h+=`<div class="sec"><h2>${T.lanes}</h2></div><div class="grid lgrid">${tiles}</div>`;
+  h+=`<div class="sec"><h2>${T.agents} <span class="n">${ag.length}</span></h2><button class="link" data-go="agents">${T.viewAll} →</button></div>`;
+  h+=ag.length?`<div class="rows">${ag.slice(0,6).map(row).join("")}</div>`:empty(T.noAgents);
+  return h}
+function row(a){return `<div class="row">${tile(a.agent,true)}<div><div class="t">${esc(a.title)}</div><div class="s">${esc(a.doing||a.where||"")}</div></div>
+  <div class="hide-s">${chip(a.state)}</div><div class="r"><b>${fmt(a.tokens)}</b>${ago(a.last)}</div></div>`}
+function agentCard(a){
+  const ws=a.workers||[],n=ws.length,busy=ws.filter(w=>w.state==="working").length,open=openW.has(a.id);
+  return `<article class="ac s-${esc(a.state)}"><div class="ac-h">${tile(a.agent)}<div class="ac-t"><div class="ac-name" title="${esc(a.title)}">${esc(a.title)}</div>
+    <div class="ac-sub">${chip(a.state)}<span class="mono" title="${esc(a.model)}">${esc(a.model||provName(a.agent))}</span></div></div>
+    ${a.lane?`<button class="tag" data-go="lane-${esc(a.lane)}">${esc(laneName(a.lane))}</button>`:`<span class="tag">${esc(a.where||T.coord)}</span>`}</div>
+    <p class="ac-doing${a.doing?"":" none"}" title="${esc(a.doing)}"><span>${a.doing?esc(a.doing):"–"}</span></p>
+    <div class="ac-spark">${spark(a.burn)||`<span class="nil">${T.noBurn}</span>`}</div>
+    <dl class="ac-stats"><div><dt>${T.tok}</dt><dd>${fmt(a.tokens)}</dd></div><div><dt>${T.last}</dt><dd title="${esc(a.last)}">${ago(a.last)}</dd></div>
+      <div><dt>${T.workersCap}</dt><dd>${n}</dd></div></dl>
+    ${n?`<button class="ac-more" data-x="${esc(a.id)}" aria-expanded="${open}"><span>${open?T.hideW:T.showW.replace("{n}",n)}${busy?` <span class="mute" style="font-weight:400">· ${busy} ${T.busy}</span>`:""}</span>${ICON.chev}</button>`+(open?`<ul class="wl">${ws.map(w=>`<li><span class="dot" style="background:${DOT[w.state]||"var(--faint)"}" title="${esc(T.ST[w.state]||w.state)}"></span>
+      <span class="t" title="${esc(w.title)}">${esc(w.title)}</span><span class="r">${fmt(w.tokens)} · ${ago(w.last)}</span><span class="s" title="${esc(w.doing)}">${esc(w.doing||T.ST[w.state]||"")}</span></li>`).join("")}</ul>`:""):""}
+  </article>`}
+function agentsPage(){
+  const ag=S.agents||[],provs=[...new Set(ag.map(a=>a.agent||"?"))];
+  if(fa!=="all"&&!provs.includes(fa))fa="all";
+  const byP=ag.filter(a=>fa==="all"||a.agent===fa);
+  const tok=ag.reduce((s,a)=>s+(a.tokens||0),0),work=ag.filter(a=>a.state==="working").length,
+    attn=ag.filter(a=>["waiting","stuck","limit"].includes(a.state)).length,wk=ag.reduce((s,a)=>s+(a.workers||[]).length,0);
+  let h=`<div class="ph"><div><h1>${T.agentsTab}</h1><p class="sub">${T.agentsSub}</p></div></div>`;
+  if(!ag.length)return h+empty(T.noAgents);
+  h+=`<div class="kpis" style="margin-bottom:20px">
+    <div class="kpi"><span>${T.agentsOn}</span><b>${work}<small> / ${ag.length}</small></b><div class="prog"><i class="b" style="width:${pct(work,ag.length)}%"></i></div></div>
+    <div class="kpi"><span>${T.attn}</span><b>${attn}</b><div class="prog"><i class="a" style="width:${pct(attn,ag.length)}%"></i></div></div>
+    <div class="kpi"><span>${T.workersCap}</span><b>${wk}</b><div class="prog"><i class="g" style="width:100%;opacity:.35"></i></div></div>
+    <div class="kpi"><span>${T.tok24}</span><b>${fmt(tok)}</b><div class="prog"><i class="b" style="width:100%;opacity:.35"></i></div></div></div>`;
+  if(provs.length>1)h+=`<div class="toolbar"><div class="seg" role="group">${["all"].concat(provs).map(p=>`<button data-fa="${esc(p)}" aria-pressed="${fa===p}">${p==="all"?T.all:tile(p,true)+esc(provName(p))}<span class="k">${p==="all"?ag.length:ag.filter(a=>a.agent===p).length}</span></button>`).join("")}</div></div>`;
+  const G=[["gNeed",["waiting","stuck","limit"]],["gWork",["working"]],["gIdle",["idle"]],["gOff",["done","stopped"]]];
+  return h+G.map(([g,sts])=>{const list=byP.filter(a=>sts.includes(a.state));if(!list.length)return"";
+    const off=g==="gOff",show=off&&!showOff?[]:list;
+    return `<div class="sec"><h2><span class="dot" style="width:8px;height:8px;border-radius:50%;background:${DOT[sts[0]]}"></span>${T[g]} <span class="n">${list.length}</span></h2></div>
+      <div class="rows">${show.map(agentRow).join("")}${off?`<button class="more" data-off="1">${showOff?T.hideOff:T.showOff.replace("{n}",list.length)}</button>`:""}</div>`}).join("")}
+function planItem(p){const cs=p.cards||[],n=st=>cs.filter(c=>st.includes(c.status)).length,tot=cs.length;
+  return `<button class="pitem" data-go="plans/${esc(p.id)}"><div><div class="t" title="${esc(p.title)}">${esc(p.title)}</div>
+    <div class="m">${pchip(p.state)}<span class="mono">${esc(p.id)}</span>${p.branch?`<span class="tag mono">${esc(p.branch)}</span>`:""}${p.approved_by?`<span>${T.signed} ${esc(p.approved_by)}</span>`:""}</div></div>
+    <div class="pg"><span>${n(["ACCEPTED"])} / ${tot} ${T.cards} ${T.done}</span>${cprog(cs)}</div>${ICON.chev}</button>`}
+function cprog(cs){const n=st=>cs.filter(c=>st.includes(c.status)).length,tot=cs.length;
+  return `<div class="prog"><i class="g" style="width:${pct(n(["ACCEPTED"]),tot)}%"></i><i class="b" style="width:${pct(n(["RUNNING","RED"]),tot)}%"></i><i class="a" style="width:${pct(n(["REVIEW","REWORK"]),tot)}%"></i><i class="r" style="width:${pct(n(["BLOCKED"]),tot)}%"></i></div>`}
+function pchip(st){const tone={ACTIVE:"working",APPROVED:"working",DONE:"done",CLOSED:"stopped",DRAFT:"waiting",CHANGED:"waiting",BLOCKED:"stuck",ERROR:"stuck"}[st]||"stopped";
+  return `<span class="chip c-${tone}"><i></i>${esc(T.P[st]||st)}</span>`}
+function plansPage(pid){
+  const plans=S.plans||[],p=pid&&plans.find(x=>x.id===pid);
+  if(!p){const open=plans.filter(x=>!["DONE","CLOSED"].includes(x.state)),shut=plans.filter(x=>["DONE","CLOSED"].includes(x.state));
+    let h=`<div class="ph"><div><h1>${T.plansTab}</h1><p class="sub">${T.plansSub}</p></div></div>`;
+    if(!plans.length)return h+empty(`${T.noPlans} ${T.noPlanHint} <code>wf plan new</code>`);
+    if(open.length)h+=`<div class="sec" style="margin-top:0"><h2>${T.openPl} <span class="n">${open.length}</span></h2></div><div class="plist">${open.map(planItem).join("")}</div>`;
+    if(shut.length)h+=`<div class="sec"><h2>${T.closedPl} <span class="n">${shut.length}</span></h2></div><div class="plist">${shut.map(planItem).join("")}</div>`;
+    return h}
+  const cs=p.cards||[],n=st=>cs.filter(c=>st.includes(c.status)).length;
+  let h=`<button class="link" data-go="plans">← ${T.allPlans}</button>`+planHead(p);
+  if(p.state==="DRAFT"||p.state==="CHANGED")h+=`<div class="alert warn">${ICON.warn}<div><b>${p.state==="DRAFT"?T.draft:T.changed}</b><code>.workflow/wf approve ${esc(p.id)}</code></div></div>`;
+  if(p.goal)h+=`<div class="goal"><b>${T.goal}</b>${esc(p.goal)}</div>`;
+  h+=`<div class="kpis" style="margin-bottom:20px">
+    <div class="kpi"><span>${T.progress}</span><b>${n(["ACCEPTED"])}<small> / ${cs.length} ${T.cards}</small></b>${cprog(cs)}</div>
+    <div class="kpi"><span>${T.CS.RUNNING}</span><b>${n(["RUNNING","RED"])}</b><div class="prog"><i class="b" style="width:${pct(n(["RUNNING","RED"]),cs.length)}%"></i></div></div>
+    <div class="kpi"><span>${T.CS.REVIEW}</span><b>${n(["REVIEW","REWORK"])}</b><div class="prog"><i class="a" style="width:${pct(n(["REVIEW","REWORK"]),cs.length)}%"></i></div></div>
+    <div class="kpi"><span>${T.CS.BLOCKED}</span><b>${n(["BLOCKED"])}</b><div class="prog"><i class="r" style="width:${pct(n(["BLOCKED"]),cs.length)}%"></i></div></div></div>`;
+  const sts=["TODO","RUNNING","RED","REVIEW","REWORK","BLOCKED","DEFERRED","ACCEPTED"].filter(s=>n([s]));
+  if(cf!=="all"&&!sts.includes(cf))cf="all";
+  h+=`<div class="toolbar"><div class="fchips" role="group"><button class="fchip" data-cf="all" aria-pressed="${cf==="all"}">${T.all} · ${cs.length}</button>${sts.map(s=>`<button class="fchip" data-cf="${s}" aria-pressed="${cf===s}">${esc(T.CS[s])} · ${n([s])}</button>`).join("")}</div></div>`;
+  const shown=cs.filter(c=>cf==="all"||c.status===cf),lanes=[...new Set(shown.map(c=>c.lane||""))].sort();
+  const det=c=>{const [id]=short(c),f=[[T.doT,c.do],[T.doneT,c.done_when],[T.filesT,(c.files||[]).join(", ")],
+      [T.depsT,(c.deps||[]).map(d=>{const x=cs.find(y=>y.id===d);return x?short(x)[0]+" ("+(T.CS[x.status]||x.status)+")":d}).join(", ")],
+      [T.agentT,c.agent||c.planned_agent],[T.whereT,c.workspace],[T.triesT,c.attempts||""],[T.noteT,c.msg]].filter(r=>r[1]);
+    return `<dl class="cdet">${f.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`};
+  h+=`<div class="rows" style="margin-top:12px">${lanes.map(k=>{const list=shown.filter(c=>(c.lane||"")===k);
+    return (lanes.length>1||k?`<div class="lanehd"><span>${esc(laneName(k))}</span><span>${list.filter(c=>c.status==="ACCEPTED").length} / ${list.length}</span></div>`:"")+
+      list.map(c=>{const [id,t]=short(c),key=p.id+"/"+c.id,o=openC.has(key);
+        return `<button class="crow" id="c-${esc(c.id)}" data-c="${esc(key)}" aria-expanded="${o}"><span class="id" title="${esc(id)}">${esc(id)}</span><span class="t" title="${esc(t)}">${esc(t)}</span>
+          ${c.difficulty?`<span class="df" title="${esc(T.diffT)}">${esc(c.difficulty)}</span>`:"<span></span>"}<span class="pill ${esc(c.status)}">${esc(T.CS[c.status]||c.status)}</span>${ICON.chev}</button>${o?det(c):""}`}).join("")}).join("")||empty(T.noMatch,true)}</div>`;
+  h+=`<p class="note"><code>${esc(p.file||"")}</code></p>`;
+  return h}
+function agentRow(a){const ws=a.workers||[],o=openW.has(a.id),busy=ws.filter(w=>w.state==="working").length;
+  return `<div class="row ar">${tile(a.agent,true)}<div><div class="t" title="${esc(a.title)}">${esc(a.title)}${a.lane?`<button class="tag" data-go="lane-${esc(a.lane)}">${esc(laneName(a.lane))}</button>`:a.where&&a.where!=="main"?`<span class="tag">${esc(a.where)}</span>`:""}</div>
+    <div class="s" title="${esc(a.doing)}">${esc(a.doing||"–")}</div></div><div class="hide-s">${["stuck","limit"].includes(a.state)?chip(a.state):""}</div>
+    <div class="r"><b>${fmt(a.tokens)}</b>${ago(a.last)}${ws.length?`<br><button class="wbtn" data-x="${esc(a.id)}" aria-expanded="${o}">${ws.length} ${T.workers}${busy?` · ${busy} ${T.busy}`:""}${ICON.chev}</button>`:""}</div></div>
+    ${o&&ws.length?`<ul class="wl">${ws.map(w=>`<li><span class="dot" style="background:${DOT[w.state]||"var(--faint)"}" title="${esc(T.ST[w.state]||w.state)}"></span>
+      <span class="t" title="${esc(w.title)}">${esc(w.title)}</span><span class="r">${fmt(w.tokens)} · ${ago(w.last)}</span><span class="s" title="${esc(w.doing)}">${esc(w.doing||T.ST[w.state]||"")}</span></li>`).join("")}</ul>`:""}`}
+function lanePage(k){
+  const p=plan(),a=laneAgents(k),m=a[0],cs=(p?p.cards:[]).filter(c=>(c.lane||"")===k),w=waves(p?p.cards:[]);
+  const d=cs.filter(c=>c.status==="ACCEPTED").length;
+  let h=`<div class="ph"><div><h1>${esc(laneName(k))}</h1><p class="sub">${cs.length?`${d} / ${cs.length} ${T.cards} ${T.done}`:"–"}${m?" · "+chip(m.state):""}</p></div>
+    ${cs.length?`<div style="width:min(100%,280px)"><div class="prog"><i class="g" style="width:${pct(d,cs.length)}%"></i><i class="b" style="width:${pct(cs.filter(c=>["RUNNING","RED"].includes(c.status)).length,cs.length)}%"></i><i class="a" style="width:${pct(cs.filter(c=>["REVIEW","REWORK"].includes(c.status)).length,cs.length)}%"></i><i class="r" style="width:${pct(cs.filter(c=>c.status==="BLOCKED").length,cs.length)}%"></i></div></div>`:""}</div>`;
+  const byW={};cs.forEach(c=>(byW[w[c.id]]=byW[w[c.id]]||[]).push(c));
+  const flow=Object.keys(byW).map(Number).sort((x,y)=>x-y).map(n=>{const g=byW[n],all=g.every(c=>c.status==="ACCEPTED"),
+    cls=all?"done":g.some(c=>c.status==="BLOCKED")?"bad":g.some(c=>["REVIEW","REWORK"].includes(c.status))?"wait":g.some(c=>["RUNNING","RED"].includes(c.status))?"run":"";
+    return `<div class="step"><div class="node ${cls}">${all?"✓":n}</div><div><div class="lbl">${T.wave} ${n}<span>${g.filter(c=>c.status==="ACCEPTED").length} / ${g.length}</span></div>
+      <div class="pills">${g.map(c=>{const [id,t]=short(c);return `<button class="pill ${esc(c.status)}" data-go="plans/${esc(p.id)}/${esc(c.id)}" title="${esc(id+" · "+t+" · "+(T.CS[c.status]||c.status))}">${esc(id)}</button>`}).join("")}</div></div></div>`}).join("");
+  h+=`<div class="split"><div><div class="card"><h3>${T.flow}</h3><div class="flow">${flow||empty("–",true)}</div>
+    <div class="legend">${["ACCEPTED","RUNNING","REVIEW","BLOCKED","TODO","DEFERRED"].map(s=>`<span class="pill ${s}">${esc(T.CS[s])}</span>`).join("")}</div></div>
+    <div class="card"><h3>${T.activity}</h3>${feed(cs.map(c=>c.id))}</div></div>
+    <div><div class="sec" style="margin-top:0"><h2>${T.mgr}</h2></div>${m?agentCard(m):empty(T.noMgr)}
+    ${a.length>1?`<div class="sec"><h2>${T.agents} <span class="n">${a.length-1}</span></h2></div><div class="rows">${a.slice(1).map(row).join("")}</div>`:""}</div></div>`;
+  return h}
+function feed(cards){const evs=(S.events||[]).filter(e=>e.plan===sel&&(!cards||cards.includes(e.card))||(!cards&&e.event==="guard.blocked")).slice(-80).reverse();
+  const tone=e=>/accepted|approved/.test(e.event)?"good":/started|red$/.test(e.event)?"run":/done|rework|deferred|request/.test(e.event)?"warn":/blocked/.test(e.event)?"bad":"";
+  return evs.length?evs.map(e=>`<div class="ev ${tone(e)}"><time title="${esc(e.ts)}">${new Date(e.ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</time><span class="k"></span>
+    <span>${esc(sentence(e))}</span>${e.msg?`<span class="d">${esc(e.msg)}</span>`:""}</div>`).join(""):empty(T.noAct,true)}
+function activity(){return `<div class="ph"><div><h1>${T.activity}</h1><p class="sub">${T.actSub}${plan()?" · "+esc(plan().title):""}</p></div></div><div class="card">${feed(null)}</div>`}
+let draft=null;
+const MODELS=["","haiku","sonnet","opus"],EFF=["","low","medium","high","xhigh"],DIF=["S","M","L","XL"];
+const PRESETS={save:{S:["haiku","low"],M:["haiku","medium"],L:["sonnet","high"],XL:["opus","high"]},
+  bal:{S:["haiku","low"],M:["sonnet","medium"],L:["opus","high"],XL:["opus","high"]},
+  best:{S:["sonnet","medium"],M:["sonnet","high"],L:["opus","high"],XL:["opus","xhigh"]}};
+function saved(){const r=(S.settings||{}).routing||{};const o={};DIF.forEach(d=>{const x=r[d]||{};o[d]={agent:x.agent||"any",model:x.model||"",effort:x.effort||""}});return o}
+function settingsPage(){
+  const L=T===VI?SET.vi:SET.en,st=S.settings||{},base=saved();if(!draft)draft=JSON.parse(JSON.stringify(base));
+  const ags=["any"].concat(st.agents||[]),changed=d=>JSON.stringify(draft[d])!==JSON.stringify(base[d]),any=DIF.some(changed);
+  const lab=v=>v||L.def;
+  const seg=(d,k,vals)=>`<div class="segs" role="group">${vals.map(v=>`<button type="button" aria-pressed="${draft[d][k]===v}" data-set="${d}.${k}.${esc(v)}" title="${esc(lab(v))}" aria-label="${esc(lab(v))}">${esc(v||"—")}</button>`).join("")}</div>`;
+  const custom=d=>!MODELS.includes(draft[d].model);
+  const tiers=DIF.map(d=>{const x=draft[d];return `<section class="tier${changed(d)?" chg":""}" aria-label="${d}">
+    <div class="tier-h"><b>${d}</b><span>${esc(L.hint[d])}</span></div>
+    <div><div class="lbl">${esc(L.model)}</div>${seg(d,"model",MODELS)}${custom(d)?`<input style="margin-top:6px" data-k="${d}.model" value="${esc(x.model)}">`:""}</div>
+    <div><div class="lbl">${esc(L.effort)}</div>${seg(d,"effort",EFF)}</div>
+    <div><div class="lbl">${esc(L.agent)}</div><select data-k="${d}.agent">${ags.map(v=>`<option value="${esc(v)}" ${v===x.agent?"selected":""}>${esc(v==="any"?L.anyAgent:v)}</option>`).join("")}</select></div>
+    <div class="tier-f">→ <b>${esc(x.agent==="any"?L.anyAgent:x.agent)}</b> · <b>${esc(lab(x.model))}</b> · effort <b>${esc(lab(x.effort))}</b></div></section>`}).join("");
+  const pre=Object.keys(PRESETS).map(k=>`<button type="button" class="pbtn" data-preset="${k}">${esc(L.pre[k][0])}<small>${DIF.map(d=>PRESETS[k][d][0]).join(" · ")}</small></button>`).join("");
+  const log=(st.changes||[]).slice().reverse().slice(0,3).map(c=>`<span>${ago(c.ts)} · ${esc(c.by||"")}</span>`).join("");
+  return `<div class="ph"><div><h1>${esc(L.title)}</h1><p class="sub">${esc(L.sub)}</p></div></div>
+  <div class="st-flow"><b>${esc(L.f1)}</b>→<b>${esc(L.f2)}</b>→<b>${esc(L.f3)}</b>→<b>${esc(L.f4)}</b></div>
+  <div class="st-presets"><span>${esc(L.quick)}</span>${pre}</div>
+  <div class="tiers">${tiers}</div>
+  <div class="st-info"><span>wf-worker: <b>${esc(st.worker_model||L.none)}</b></span><span>preset <b>${esc(st.preset||"—")}</b></span><span>profile <b>${esc(st.profile||"—")}</b></span>${log?`<span>${esc(L.log)}:</span>${log}`:""}</div>
+  ${any?`<div class="savebar"><span>${esc(L.unsaved)}</span><button class="btng" data-undo="1">${esc(L.undo)}</button><button class="btnp" data-save="1">${esc(L.save)}</button></div>`:setMsg?`<div style="margin-top:14px">${setMsg}</div>`:""}`}
+function redrawSettings(){dirty=true;$("view").innerHTML=settingsPage()}
+document.addEventListener("change",e=>{const el=e.target.closest(".tier [data-k]");if(!el||!draft)return;const [d,k]=el.dataset.k.split(".");draft[d][k]=el.value;setMsg="";redrawSettings()});
+document.addEventListener("click",async e=>{const L=T===VI?SET.vi:SET.en,t=e.target;
+  const sb=t.closest("[data-set]");if(sb&&draft){const [d,k,...v]=sb.dataset.set.split(".");draft[d][k]=v.join(".");setMsg="";return redrawSettings()}
+  const pb=t.closest("[data-preset]");if(pb&&draft){const p=PRESETS[pb.dataset.preset];DIF.forEach(d=>{draft[d].model=p[d][0];draft[d].effort=p[d][1]});setMsg="";return redrawSettings()}
+  if(t.closest("[data-undo]")){draft=null;dirty=false;setMsg="";return render()}
+  if(!t.closest("[data-save]")||!draft)return;
+  try{const r=await fetch("/api/settings",{method:"POST",headers:{"Content-Type":"application/json","X-WF-Admin":"1"},body:JSON.stringify({routing:draft})});
+    if(!r.ok)throw new Error((await r.text()).slice(0,160));draft=null;dirty=false;setMsg=`<span class="saved">✓ ${esc(L.saved)}</span>`;await load()}
+  catch(err){setMsg=`<span class="err">${esc(String(err.message||err))}</span>`;redrawSettings()}});
+function tokens(lanes){
+  const ag=S.agents||[],u=S.usage;
+  const bars=rows=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.sort((a,b)=>b[1]-a[1]).map(([l,v])=>`<div class="hbar"><span title="${esc(l)}">${esc(l)}</span><span><i style="width:${Math.max(.5,100*v/mx)}%"></i></span><span>${fmt(v)}</span></div>`).join("")||empty("–",true)};
+  const byLane=[""].concat(lanes).map(k=>[laneName(k),laneAgents(k).reduce((s,a)=>s+(a.tokens||0),0)]).filter(r=>r[1]);
+  let h=`<div class="ph"><div><h1>${T.tokens}</h1><p class="sub">${T.tokSub}</p></div></div><div class="split"><div class="card"><h3>${T.byLane}</h3>${bars(byLane)}</div>
+    <div class="card"><h3>${T.byAgent}</h3>${bars(ag.filter(a=>a.tokens).map(a=>[a.title,a.tokens]))}</div></div>`;
+  if(u){const row=(k,b)=>`<tr><td title="${esc(k)}">${esc(k)}</td><td><b>${fmt(b.tokens)}</b></td><td>${fmt(b.input)}</td><td class="hide-s">${fmt(b.output)}</td><td class="hide-s">${fmt(b.cache_read)}</td><td class="hide-s">${fmt(b.cache_write)}</td><td class="hide-s">${esc(b.calls)}</td><td>${b.priced?"$"+Number(b.cost).toFixed(2):"–"}</td></tr>`;
+    const hide=[3,4,5,6];
+    const tbl=o=>`<div class="scroll"><table><tr>${T.cols.map((c,i)=>`<th${hide.includes(i)?' class="hide-s"':""}>${esc(c)}</th>`).join("")}</tr>${Object.entries(o||{}).sort((a,b)=>b[1].tokens-a[1].tokens).slice(0,30).map(([k,b])=>row(k,b)).join("")}</table></div>`;
+    h+=`<div class="card" style="margin-top:16px"><h3>${T.days14}</h3>${tbl(u.by_agent)}<details><summary>${T.detail}</summary>${tbl(u.by_plan)}${tbl(u.by_card)}</details>
+      <p class="note">${(u.not_available||[]).length?esc(T.na)+": "+esc(u.not_available.join("; "))+". ":""}${T.cost}.</p></div>`}
+  return h}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go],[data-fa],[data-x],[data-c],[data-cf],[data-off]");if(!b)return;
+  if(b.dataset.go)return go(b.dataset.go);
+  if(b.dataset.c){openC.has(b.dataset.c)?openC.delete(b.dataset.c):openC.add(b.dataset.c);return render()}
+  if(b.dataset.cf){cf=b.dataset.cf;return render()}
+  if(b.dataset.off){showOff=!showOff;return render()}
+  if(b.dataset.x){openW.has(b.dataset.x)?openW.delete(b.dataset.x):openW.add(b.dataset.x);return render()}
+  if(b.dataset.fa)fa=b.dataset.fa;render()});
+addEventListener("hashchange",()=>{const t=location.hash.slice(1)||"overview";if(t!==tab){tab=t;render()}});
+$("plan").onchange=e=>{sel=e.target.value;store("wf.plan",sel);cf="all";tab.startsWith("plans/")?go("plans/"+sel):render()};
+$("theme").onclick=()=>{theme={auto:"light",light:"dark",dark:"auto"}[theme];store("wf.theme",theme);render()};
+$("lang").onclick=()=>{langPref=T===VI?"en":"vi";store("wf.lang",langPref);render()};
+chrome();load();
+function connect(){const es=new EventSource("/api/stream");es.onopen=()=>{online=true;chrome()};
+  es.addEventListener("change",load);es.onerror=()=>{online=false;chrome();es.close();setTimeout(connect,3000)}}
+connect();setInterval(load,10000);
+}
+</script>
+</body>
+</html>
