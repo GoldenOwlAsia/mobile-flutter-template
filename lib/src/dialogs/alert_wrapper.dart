@@ -70,7 +70,9 @@ class XAlert {
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
-        return const Dialog(child: PopupForceUpdateApp());
+        return const Dialog(
+          child: SingleChildScrollView(child: PopupForceUpdateApp()),
+        );
       },
     );
   }

@@ -8,14 +8,34 @@ class XToast {
   static CancelFunc? loadingCancel;
   static bool get isShowLoading => loadingCancel != null;
 
+  /// Toasts sit above the Navigator, where nothing keeps them off a hinge.
+  /// Callers pass `align: null`: aligning has to happen inside the half screen.
+  static Widget _besideHinge(Alignment alignment, Widget child) =>
+      DisplayFeatureSubScreen(
+        child: Align(alignment: alignment, child: child),
+      );
+
   static void show(String? message) {
-    BotToast.showText(text: message ?? '');
+    BotToast.showText(
+      text: message ?? '',
+      align: null,
+      wrapToastAnimation: (controller, cancel, child) => _besideHinge(
+        const Alignment(0, 0.8),
+        BotToast.defaultOption.text.wrapToastAnimation!(
+          controller,
+          cancel,
+          child,
+        ),
+      ),
+    );
   }
 
   static void showLoading() {
     if (isShowLoading == false) {
       loadingCancel = BotToast.showCustomLoading(
-        toastBuilder: (_) => const XLoadingAlert(),
+        align: null,
+        toastBuilder: (_) =>
+            _besideHinge(Alignment.center, const XLoadingAlert()),
         crossPage: true,
         ignoreContentClick: true,
       );
@@ -42,8 +62,11 @@ class XToast {
 
   static void _showMessage(Widget icon, String? message) {
     BotToast.showCustomText(
-      toastBuilder: (_) => XStatusToast(message, icon: icon),
-      align: const Alignment(0, -0.8),
+      align: null,
+      toastBuilder: (_) => _besideHinge(
+        const Alignment(0, -0.8),
+        XStatusToast(message, icon: icon),
+      ),
     );
   }
 }

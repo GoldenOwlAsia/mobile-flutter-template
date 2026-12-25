@@ -12,6 +12,7 @@ import 'package:myapp/src/network/model/social_type.dart';
 import 'package:myapp/src/router/coordinator.dart';
 import 'package:myapp/widgets/button/button.dart';
 import 'package:myapp/widgets/button/text_button.dart';
+import 'package:myapp/widgets/common/foldable_page_body.dart';
 import 'package:myapp/widgets/forms/input.dart';
 
 class SigninView extends StatelessWidget {
@@ -34,12 +35,9 @@ class SigninView extends StatelessWidget {
         child: Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppBar(elevation: 0, backgroundColor: Colors.transparent),
-          body: Container(
+          body: XFoldablePageBody(
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-            child: SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              child: BlocBuilder<SigninBloc, SigninState>(builder: _builder),
-            ),
+            child: BlocBuilder<SigninBloc, SigninState>(builder: _builder),
           ),
         ),
       ),

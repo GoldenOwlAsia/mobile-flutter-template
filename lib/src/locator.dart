@@ -1,8 +1,9 @@
 import 'package:path_provider/path_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:myapp/core/foldable/foldable_core.dart';
 import 'package:myapp/src/config/env/env.dart';
 import 'package:hydrated_bloc/hydrated_bloc.dart';
 import 'package:myapp/generated/injectable/injection.dart';
@@ -22,7 +23,8 @@ Future<void> initializeApp({
 }) async {
   WidgetsFlutterBinding.ensureInitialized();
   ENV.flavor = flavor;
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await FoldableOrientationPolicy.applyForCurrentDisplay();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   _locator();
 
   FlutterError.onError = (details) {

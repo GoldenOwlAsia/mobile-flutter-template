@@ -1,6 +1,7 @@
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
+import 'package:myapp/core/foldable/foldable_core.dart';
 import 'package:myapp/src/features/common/view/not_found_view.dart';
 import 'package:myapp/src/features/dashboard/logic/navigation_bar_item.dart';
 import 'package:myapp/src/features/account/profile/view/profile_view.dart';
@@ -18,6 +19,9 @@ import 'package:myapp/src/router/extras/photo_view_extra.dart';
 import 'package:myapp/src/router/route_name.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
+/// Every page is wrapped in [FoldablePage], which keeps it (app bar included)
+/// clear of hinges and side insets. Two exceptions: the shell, whose tabs frame
+/// themselves, and the full-bleed photo viewer.
 class AppRouter {
   late final router = GoRouter(
     navigatorKey: AppCoordinator.navigatorKey,
@@ -29,19 +33,19 @@ class AppRouter {
         parentNavigatorKey: AppCoordinator.navigatorKey,
         path: AppRouteNames.signIn.path,
         name: AppRouteNames.signIn.routeName,
-        builder: (_, _) => const SigninView(),
+        builder: (_, _) => const FoldablePage(child: SigninView()),
         routes: <RouteBase>[
           GoRoute(
             parentNavigatorKey: AppCoordinator.navigatorKey,
             path: AppRouteNames.signUp.subPath,
             name: AppRouteNames.signUp.routeName,
-            builder: (_, _) => const SignupView(),
+            builder: (_, _) => const FoldablePage(child: SignupView()),
           ),
           GoRoute(
             parentNavigatorKey: AppCoordinator.navigatorKey,
             path: AppRouteNames.forgotPassword.subPath,
             name: AppRouteNames.forgotPassword.routeName,
-            builder: (_, _) => const ForgotPasswordView(),
+            builder: (_, _) => const FoldablePage(child: ForgotPasswordView()),
           ),
         ],
       ),
@@ -56,13 +60,14 @@ class AppRouter {
             path: AppRouteNames.home.path,
             name: AppRouteNames.home.routeName,
             pageBuilder: (context, state) =>
-                const NoTransitionPage(child: HomeView()),
+                const NoTransitionPage(child: FoldablePage(child: HomeView())),
             routes: <RouteBase>[
               GoRoute(
                 parentNavigatorKey: AppCoordinator.navigatorKey,
                 path: AppRouteNames.sample.subPath,
                 name: AppRouteNames.sample.routeName,
-                builder: (_, _) => const SampleItemListView(),
+                builder: (_, _) =>
+                    const FoldablePage(child: SampleItemListView()),
                 routes: <RouteBase>[
                   GoRoute(
                     parentNavigatorKey: AppCoordinator.navigatorKey,
@@ -73,7 +78,7 @@ class AppRouter {
                           state.pathParameters[AppRouteNames
                               .sampleDetails
                               .paramName]!;
-                      return SampleItemDetailsView(id: id);
+                      return FoldablePage(child: SampleItemDetailsView(id: id));
                     },
                   ),
                 ],
@@ -83,13 +88,14 @@ class AppRouter {
           GoRoute(
             path: AppRouteNames.account.path,
             name: AppRouteNames.account.routeName,
-            pageBuilder: (context, state) =>
-                const NoTransitionPage(child: AccountHomeView()),
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: FoldablePage(child: AccountHomeView()),
+            ),
             routes: <RouteBase>[
               GoRoute(
                 path: AppRouteNames.profile.subPath,
                 name: AppRouteNames.profile.routeName,
-                builder: (_, _) => const ProfileView(),
+                builder: (_, _) => const FoldablePage(child: ProfileView()),
               ),
             ],
           ),
@@ -102,7 +108,7 @@ class AppRouter {
         builder: (_, state) {
           final extra = state.extra;
           if (extra is! PhotoViewExtra) {
-            return const NotFoundView();
+            return const FoldablePage(child: NotFoundView());
           }
           return PhotoViewPage(
             galleryItems: extra.galleryItems,
@@ -111,6 +117,6 @@ class AppRouter {
         },
       ),
     ],
-    errorBuilder: (_, _) => const NotFoundView(),
+    errorBuilder: (_, _) => const FoldablePage(child: NotFoundView()),
   );
 }

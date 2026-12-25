@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myapp/core/foldable/foldable_core.dart';
+import 'package:myapp/widgets/appbar/app_bar.dart';
 
 class SampleItemDetailsView extends StatelessWidget {
   const SampleItemDetailsView({required this.id, super.key});
@@ -6,8 +8,10 @@ class SampleItemDetailsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Item Details')),
-      body: const Center(child: Text('More Information Here')),
+      appBar: XAppBar(title: const Text('Item Details')),
+      body: ResponsiveContentBody(
+        builder: (_, _) => const Text('More Information Here'),
+      ),
     );
   }
 }

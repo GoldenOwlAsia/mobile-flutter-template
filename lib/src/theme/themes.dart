@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myapp/core/foldable/foldable_core.dart';
 import 'package:myapp/src/theme/colors.dart';
 import 'package:myapp/src/theme/styles.dart';
 
@@ -37,6 +38,9 @@ class AppTheme {
       border: OutlineInputBorder(),
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     ),
+    dialogTheme: const DialogThemeData(
+      constraints: BoxConstraints(maxWidth: FoldableBreakpoints.maxDialogWidth),
+    ),
   );
 
   static ThemeData dark() => ThemeData(
@@ -70,6 +74,9 @@ class AppTheme {
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    ),
+    dialogTheme: const DialogThemeData(
+      constraints: BoxConstraints(maxWidth: FoldableBreakpoints.maxDialogWidth),
     ),
   );
 

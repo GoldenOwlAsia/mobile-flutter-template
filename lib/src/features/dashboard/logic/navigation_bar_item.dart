@@ -28,10 +28,12 @@ enum XNavigationBarItems {
   final IconData? selectedIcon;
 
   static XNavigationBarItems fromLocation(String location) {
-    if (location == XNavigationBarItems.home.route.path) {
-      return XNavigationBarItems.home;
+    for (final XNavigationBarItems item in XNavigationBarItems.values) {
+      if (location == item.route.path ||
+          location.startsWith('${item.route.path}/')) {
+        return item;
+      }
     }
-
     return XNavigationBarItems.home;
   }
 }

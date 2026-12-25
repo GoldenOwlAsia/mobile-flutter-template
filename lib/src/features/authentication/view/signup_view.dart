@@ -9,6 +9,7 @@ import 'package:myapp/src/features/authentication/widget/sign_title.dart';
 import 'package:myapp/src/config/localization/localization_utils.dart';
 import 'package:myapp/src/router/coordinator.dart';
 import 'package:myapp/widgets/button/button.dart';
+import 'package:myapp/widgets/common/foldable_page_body.dart';
 import 'package:myapp/widgets/forms/input.dart';
 
 class SignupView extends StatelessWidget {
@@ -32,13 +33,9 @@ class SignupView extends StatelessWidget {
         child: BlocBuilder<SignupBloc, SignupState>(
           builder: (context, SignupState state) {
             return Scaffold(
-              body: Container(
+              body: XFoldablePageBody(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: _builder(context, state),
-                ),
+                child: _builder(context, state),
               ),
             );
           },

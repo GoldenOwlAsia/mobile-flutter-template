@@ -46,6 +46,7 @@ class XAlertDialog extends StatelessWidget {
         : actions;
     if (kIsWeb || Platform.isAndroid) {
       return AlertDialog(
+        scrollable: true,
         title: titleWidget ?? (title == null ? null : Text(title!)),
         content: contentWidget ?? (content == null ? null : Text(content!)),
         actions: <Widget>[

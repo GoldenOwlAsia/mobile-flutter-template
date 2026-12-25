@@ -28,7 +28,7 @@ class XBottomAppBar extends StatelessWidget {
           16,
           8,
           16,
-          10 + MediaQuery.of(context).viewInsets.bottom,
+          10 + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: child,
       ),
