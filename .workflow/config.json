@@ -1,0 +1,89 @@
+{
+  "project": "mobile-flutter-template",
+  "trunk": "development",
+  "mode": "legacy",
+  "flow": "standard",
+  "tracking": "shared",
+  "agents": [
+    "claude",
+    "codex",
+    "cursor",
+    "gemini"
+  ],
+  "language": "vi",
+  "enforce": {
+    "secrets": true,
+    "stack_lock": true,
+    "plan_gate": false,
+    "card_scope": true
+  },
+  "skills": [
+    "onboard",
+    "triage",
+    "plan",
+    "execute",
+    "card",
+    "review",
+    "ask"
+  ],
+  "profile": "full",
+  "version": 1,
+  "gates": [
+    {
+      "name": "analyze",
+      "cmd": "fvm flutter analyze",
+      "scope": "full",
+      "safe": false
+    },
+    {
+      "name": "test",
+      "cmd": "fvm flutter test",
+      "scope": "full",
+      "safe": false
+    }
+  ],
+  "forbid": [
+    "(?:\\b(?:ba|z)?sh\\s+|\\./)(?:\\./)?customizer\\.sh\\b",
+    "\\bmake\\s+(?:clean|pubUpgrade|uploadSymbols)\\b",
+    "(?:^|[;&|]\\s*)(?:bundle\\s+exec\\s+)?fastlane\\s",
+    "\\bsentry_dart_plugin\\b",
+    "\\bgit\\s+push\\b[^\\n;&|]*\\b(?:sit|release)-(?:android|ios)/"
+  ],
+  "protected_paths": [
+    "lib/generated/**",
+    "**/*.g.dart",
+    "**/*.freezed.dart"
+  ],
+  "routing": {
+    "S": {
+      "agent": "any",
+      "model": "",
+      "effort": "low"
+    },
+    "M": {
+      "agent": "any",
+      "model": "",
+      "effort": "medium"
+    },
+    "L": {
+      "agent": "any",
+      "model": "",
+      "effort": "high"
+    },
+    "XL": {
+      "agent": "any",
+      "model": "",
+      "effort": "high"
+    }
+  },
+  "budget": {
+    "brief_chars": 24000,
+    "card_tokens": {
+      "S": 150000,
+      "M": 400000,
+      "L": 1000000,
+      "XL": 2500000
+    }
+  },
+  "lanes": []
+}

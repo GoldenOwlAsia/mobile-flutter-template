@@ -1,0 +1,20 @@
+#!/bin/sh
+# wf launcher — needs only Python 3.8+ (no packages). WF_PYTHON overrides the interpreter.
+D=$(cd "$(dirname "$0")" && pwd)
+PY=${WF_PYTHON:-}
+if [ -z "$PY" ]; then
+  for c in python3 python; do
+    if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(sys.version_info < (3, 8))' 2>/dev/null; then PY=$c; break; fi
+  done
+fi
+if [ -z "$PY" ]; then
+  cat >&2 <<'MSG'
+wf: cần Python 3.8+ (không cần gói nào) — Python 3.8+ is required.
+  macOS:   xcode-select --install   (hoặc: brew install python)
+  Ubuntu:  sudo apt install python3
+  Windows: winget install Python.Python.3.12   (tick "Add to PATH"), rồi dùng .workflow\wf.cmd
+Rồi chạy lại lệnh. Kiểm tra: python3 --version
+MSG
+  exit 127
+fi
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$D/lib${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m wfkit "$@"

@@ -162,32 +162,6 @@ class AppScreens {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   }
 
-  /// Set preferred orientations
-  static void setPreferredOrientations(List<DeviceOrientation> orientations) {
-    SystemChrome.setPreferredOrientations(orientations);
-  }
-
-  /// Lock to portrait orientation
-  static void lockPortrait() {
-    setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
-  }
-
-  /// Lock to landscape orientation
-  static void lockLandscape() {
-    setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
-  }
-
-  /// Allow all orientations
-  static void allowAllOrientations() {
-    setPreferredOrientations(DeviceOrientation.values);
-  }
-
   // MARK: - Utility Methods
   /// Convert percentage of width to pixels
   static double widthPercent(double percentage) {

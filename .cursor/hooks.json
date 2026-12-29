@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "sh -c 'd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); r=${d%/.git}; [ -x \"$r/.workflow/wf\" ] || r=$(pwd); exec \"$r/.workflow/wf\" guard --agent cursor'",
+        "timeout": 15
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "sh -c 'd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); r=${d%/.git}; [ -x \"$r/.workflow/wf\" ] || r=$(pwd); exec \"$r/.workflow/wf\" guard --agent cursor'",
+        "timeout": 15
+      }
+    ],
+    "beforeReadFile": [
+      {
+        "command": "sh -c 'd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); r=${d%/.git}; [ -x \"$r/.workflow/wf\" ] || r=$(pwd); exec \"$r/.workflow/wf\" guard --agent cursor'",
+        "timeout": 15
+      }
+    ]
+  }
+}

@@ -4,6 +4,7 @@ import 'package:myapp/src/features/account/logic/account_bloc.dart';
 import 'package:myapp/src/router/coordinator.dart';
 import 'package:myapp/widgets/card/card.dart';
 import 'package:myapp/widgets/card/card_section.dart';
+import 'package:myapp/widgets/common/foldable_page_body.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
@@ -17,7 +18,7 @@ class ProfileView extends StatelessWidget {
         backgroundColor: Colors.transparent,
         foregroundColor: theme.colorScheme.onSurface,
       ),
-      body: Container(
+      body: XFoldablePageBody(
         padding: const EdgeInsets.all(8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

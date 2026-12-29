@@ -1,5 +1,21 @@
 {
   "context": {
-    "fileName": ["AGENTS.md"]
+    "fileName": [
+      "AGENTS.md"
+    ]
+  },
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "write_file|replace|run_shell_command|read_file|read_many_files",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); r=${d%/.git}; [ -x \"$r/.workflow/wf\" ] || r=$(pwd); exec \"$r/.workflow/wf\" guard --agent gemini'",
+            "timeout": 15000
+          }
+        ]
+      }
+    ]
   }
 }

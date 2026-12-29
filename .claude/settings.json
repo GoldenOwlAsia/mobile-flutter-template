@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); r=${d%/.git}; [ -x \"$r/.workflow/wf\" ] || r=$(pwd); exec \"$r/.workflow/wf\" guard --agent claude'",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh -c 'd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); r=${d%/.git}; [ -x \"$r/.workflow/wf\" ] || r=$(pwd); exec \"$r/.workflow/wf\" hook session-start'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

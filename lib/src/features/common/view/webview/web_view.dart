@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:logger/logger.dart';
 import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
+import 'package:myapp/core/foldable/foldable_core.dart';
 import 'package:myapp/src/features/common/view/webview/model/web_menu_item.dart';
 import 'package:myapp/src/theme/colors.dart';
 import 'package:myapp/src/utils/string.ext.dart';
@@ -11,6 +12,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:validators/validators.dart';
+import 'package:myapp/widgets/appbar/app_bar.dart';
 
 class WebviewPage extends StatefulWidget {
   const WebviewPage({
@@ -39,11 +41,13 @@ class WebviewPage extends StatefulWidget {
     return showBarModalBottomSheet<bool>(
       expand: true,
       context: context,
-      builder: (context) => WebviewPage(
-        title: title ?? url,
-        url: url,
-        onSubmitted: onSubmitted,
-        disableRedirect: disableRedirect,
+      builder: (context) => FoldablePage(
+        child: WebviewPage(
+          title: title ?? url,
+          url: url,
+          onSubmitted: onSubmitted,
+          disableRedirect: disableRedirect,
+        ),
       ),
       isDismissible: false,
       enableDrag: false,
@@ -134,7 +138,7 @@ class _WebviewPageState extends State<WebviewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: XAppBar(
         title: Text(
           widget.title ?? widget.url,
           maxLines: 1,
@@ -163,7 +167,7 @@ class _WebviewPageState extends State<WebviewPage> {
 
   Container _buildBottomNavigationBar(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       decoration: BoxDecoration(
         color: AppColors.neutral200,
         border: Border.all(width: 1.0, color: Colors.white),

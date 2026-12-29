@@ -1,25 +1,31 @@
 {
-  "version": 1,
   "skills": {
     "flutter-apply-architecture-best-practices": {
+      "computedHash": "a41b999109cc3c2dc79ddbc05b5fd5f39ed08d5c6c17dab728a6b926d3a504de",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "2b1b63214d6b153c50aacd4bbcb76ce91dece449de9e06f477f8aad3163d667f"
+      "sourceType": "github"
     },
     "flutter-build-responsive-layout": {
+      "computedHash": "bdb7ab7ca812ee719237a718376a5f2e15b659201ff66818f1012c5d13751487",
       "source": "flutter/skills",
-      "sourceType": "github",
-      "computedHash": "f762ea2ee83d4f1f35d9093b41d2520dd024ab80c9539d4860b9ae7f2a4dc6a0"
+      "sourceType": "github"
     },
     "flutter-dart-code-review": {
+      "computedHash": "badeebde6d2a3eb34f7f80055f3fba0b49e453ee412247ae309b634db3b0ef95",
       "source": "affaan-m/everything-claude-code",
-      "sourceType": "github",
-      "computedHash": "2b2cafafc1382ec7c79485f3609ec89baae4785a154585794575d21048b5d02c"
+      "sourceType": "github"
     },
     "flutter-expert": {
+      "computedHash": "ebc88e35f209b87aafa1c88b49c425a42145fa280c64457fef4fc266aa66ffdc",
       "source": "sickn33/antigravity-awesome-skills",
-      "sourceType": "github",
-      "computedHash": "183ca13437c49499c5035b826074bec20e30956235ac8d60fab4c17af0ed2218"
+      "sourceType": "github"
+    },
+    "flutter-foldable-optimization": {
+      "computedHash": "7320c80e14a312d46145d2080e70e676e8a83fb881c9d4cdc6a016cf28433b3a",
+      "skillPath": "skills/flutter-foldable-optimization/SKILL.md",
+      "source": "ngoctienUIT/flutter-foldable-optimization",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

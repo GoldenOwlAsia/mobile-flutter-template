@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myapp/core/foldable/foldable_core.dart';
 
 class NotFoundView extends StatelessWidget {
   const NotFoundView({super.key});
@@ -12,8 +13,9 @@ class NotFoundView extends StatelessWidget {
         backgroundColor: Colors.transparent,
         foregroundColor: theme.colorScheme.onSurfaceVariant,
       ),
-      body: Center(
-        child: Text('Page not found', style: theme.textTheme.titleLarge),
+      body: ResponsiveContentBody(
+        builder: (_, _) =>
+            Text('Page not found', style: theme.textTheme.titleLarge),
       ),
     );
   }

@@ -1,0 +1,5 @@
+# wf:begin (managed by .workflow)
+.workflow/plans/**/activity.jsonl merge=union
+.workflow/wf text eol=lf
+*.cmd text eol=crlf
+# wf:end

@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+import 'package:myapp/core/foldable/foldable_core.dart';
 import 'package:myapp/widgets/common/indicator.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
@@ -23,21 +23,16 @@ class PhotoViewPage extends StatefulWidget {
 class _PhotoViewPageState extends State<PhotoViewPage> {
   late int currentIndex = widget.initialIndex;
   late PageController pageController;
+
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-      DeviceOrientation.portraitUp,
-    ]);
     pageController = PageController(initialPage: widget.initialIndex);
   }
 
   @override
   void dispose() {
     pageController.dispose();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     super.dispose();
   }
 
@@ -49,28 +44,37 @@ class _PhotoViewPageState extends State<PhotoViewPage> {
 
   @override
   Widget build(BuildContext context) {
+    // In tabletop posture the photo stays on the half that faces the viewer.
+    final double? creaseTop = context.separatingHorizontalFeature?.bounds.top;
     return Scaffold(
-      body: Stack(
-        children: [
-          Container(
-            constraints: BoxConstraints.expand(
-              height: MediaQuery.of(context).size.height,
+      backgroundColor: Colors.black,
+      body: FoldPaneConfiner(
+        duration: Duration.zero,
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: creaseTop,
+              bottom: creaseTop == null ? 0 : null,
+              child: PhotoViewGallery.builder(
+                scrollPhysics: const ClampingScrollPhysics(),
+                builder: _buildItem,
+                itemCount: widget.galleryItems.length,
+                loadingBuilder: (context, event) => const XIndicator(),
+                pageController: pageController,
+                onPageChanged: onPageChanged,
+              ),
             ),
-            child: PhotoViewGallery.builder(
-              scrollPhysics: const ClampingScrollPhysics(),
-              builder: _buildItem,
-              itemCount: widget.galleryItems.length,
-              loadingBuilder: (context, event) => const XIndicator(),
-              pageController: pageController,
-              onPageChanged: onPageChanged,
+            const SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(top: 8, left: 16),
+                child: BackButton(color: Colors.white),
+              ),
             ),
-          ),
-          const Positioned(
-            top: 64,
-            left: 16,
-            child: BackButton(color: Colors.white),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
